@@ -909,7 +909,7 @@ section { margin-top: 38px; min-width: 0; }
           "name": "보통생활 렌탈 카탈로그는 무엇인가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "정수기·공기청정기·비데·매트리스 등 23개 품목, 전체 12,758종 중 주요 1,318종의 월 렌탈료를 2026년 12월 V6 정책 기준으로 비교해 보는 온라인 카탈로그입니다."
+            "text": "정수기·공기청정기·비데·매트리스 등 23개 품목, 전체 12,758종 중 사진이 준비된 주요 1,145종의 월 렌탈료를 2026년 12월 V6 정책 기준으로 비교해 보는 온라인 카탈로그입니다."
           }
         },
         {
@@ -941,7 +941,7 @@ section { margin-top: 38px; min-width: 0; }
       <span class="top-logo"><img src="botong-logo.jpg" alt="보통생활 공식 로고" width="512" height="512" /></span>
       <span class="brand-txt">
         <b>보통생활 렌탈 카탈로그</b>
-        <span>스카이렌탈 공식 제휴 · 전국 무료 상담</span>
+        <span>전국 무료 렌탈 상담 · 카페형 상담 공간</span>
       </span>
     </a>
     <span class="top-badge" id="policy-pill">2026년 12월 V6 기준</span>
@@ -971,11 +971,11 @@ section { margin-top: 38px; min-width: 0; }
       <p class="hook">정수기 · 공기청정기 · 비데 · 매트리스 등 <b>23개 품목</b>, <b>36·60개월</b> 투명 비교</p>
       <p class="subline" id="rule-text">정수기 36·60개월 기준 · 기타 품목 월 렌탈료 기준</p>
       <div class="trust">
-        <span class="gold"><i></i><b id="stat-total">23개 카테고리 · 1,300+ 모델</b></span>
+        <span class="gold"><i></i><b id="stat-total">23개 카테고리 · 1,100+ 모델</b></span>
         <span><i></i>36·60개월 요금 비교</span>
         <span><i></i>카페형 상담 공간</span>
         <span><i></i>무료 주차</span>
-        <span class="tally" id="stat-detail">23개 품목 · 전체 12,758종 중 주요 1,318종</span>
+        <span class="tally" id="stat-detail">23개 품목 · 전체 12,758종 중 주요 1,145종</span>
       </div>
       <div class="hero-cta">
         <a class="kk" href="https://open.kakao.com/o/snY9m6Si" target="_blank" rel="noopener">카톡 1:1 문의</a>
@@ -1023,7 +1023,7 @@ section { margin-top: 38px; min-width: 0; }
   <section id="browse">
     <div class="sec-head">
       <div>
-        <h2><span class="bar"></span>전체 상품 검색 <small id="browse-count">1,318종</small></h2>
+        <h2><span class="bar"></span>전체 상품 검색 <small id="browse-count">1,145종</small></h2>
         <p class="sec-sub" id="browse-sub">모델명 · 브랜드로 빠르게 찾아보세요</p>
       </div>
     </div>
@@ -1051,7 +1051,7 @@ section { margin-top: 38px; min-width: 0; }
           <img src="botong-logo.jpg" alt="보통생활 로고" width="512" height="512" loading="lazy" />
           <div>
             <b>보통생활 렌탈 카탈로그</b>
-            <span>스카이렌탈 공식 제휴 · 전국 무료 상담</span>
+            <span>전국 무료 렌탈 상담 · 카페형 상담 공간</span>
           </div>
         </div>
         <dl class="store-rows">
@@ -1086,7 +1086,7 @@ section { margin-top: 38px; min-width: 0; }
         </aside>
         <div class="foot-info">
           <div><b>보통생활 렌탈 카탈로그</b> · 정수기 · 공기청정기 · 비데 · 매트리스 등 23개 품목 월 렌탈료 비교</div>
-          <div>수록 상품 <b>1,318종</b> (전체 12,758종 중 주요 모델) · 기준일 2026-12-30</div>
+          <div>수록 상품 <b id="foot-count">1,145종</b> (전체 12,758종 중 주요 모델) · 기준일 2026-12-30</div>
         </div>
       </div>
     </div>
@@ -1122,10 +1122,25 @@ section { margin-top: 38px; min-width: 0; }
   // ── 상단 · 히어로 실시간 값 ──
   document.getElementById('policy-pill').textContent = meta.policy;
   document.getElementById('rule-text').textContent = meta.rule;
-  document.getElementById('stat-total').textContent =
-    meta.total_categories + '개 카테고리 · ' + (Math.floor(DATA.products.length / 100) * 100).toLocaleString('ko-KR') + '+ 모델';
-  document.getElementById('stat-detail').textContent =
-    meta.total_categories + '개 품목 · 전체 ' + meta.total_products.toLocaleString('ko-KR') + '종 중 주요 ' + DATA.products.length.toLocaleString('ko-KR') + '종';
+
+  // ── 사진 보유 모델만 기본 노출 (사진 없는 모델은 data.js의 데이터·가격을 그대로 두고 목록에서만 숨김) ──
+  //   · p.img 경로가 있고 실제 로드에 성공한 사진만 노출. 로드 실패(onerror)한 경로는 brokenImgs에 담아 숨김.
+  //   · 나중에 사진이 등록돼 data.js의 img가 채워지면 자동으로 다시 보인다.
+  const brokenImgs = new Set();
+  function hasPhoto(p) {
+    const im = p && p.img && String(p.img).trim();
+    return !!im && !brokenImgs.has(im);
+  }
+  // 사진 경로 → 실제 표시 URL (GitHub Pages는 파일 경로 그대로, 미니앱은 번들된 data URI 사용)
+  function imgSrc(path) {
+    return (window.RENTAL_IMG_B64 && window.RENTAL_IMG_B64[path]) || path;
+  }
+  function visibleProducts() { return DATA.products.filter(hasPhoto); }
+  function markBroken(path) {
+    if (!path || brokenImgs.has(path)) return;
+    brokenImgs.add(path);
+    refreshAll();
+  }
 
   // ── sticky 상단바 높이 → 카테고리 바 top 오프셋 ──
   function syncTopH() {
@@ -1137,9 +1152,30 @@ section { margin-top: 38px; min-width: 0; }
   window.addEventListener('load', syncTopH);
   setTimeout(syncTopH, 300);
 
-  // 카테고리별 카탈로그 수록 수
+  // 카테고리별 노출 수 (사진 보유 모델만 집계)
   const catCount = {};
-  DATA.products.forEach(p => { catCount[p.cat] = (catCount[p.cat] || 0) + 1; });
+  function updateCatCounts() {
+    Object.keys(catCount).forEach(k => { delete catCount[k]; });
+    DATA.products.forEach(p => { if (hasPhoto(p)) catCount[p.cat] = (catCount[p.cat] || 0) + 1; });
+  }
+  function updateStats() {
+    const visible = visibleProducts().length;
+    document.getElementById('stat-total').textContent =
+      meta.total_categories + '개 카테고리 · ' + (Math.floor(visible / 100) * 100).toLocaleString('ko-KR') + '+ 모델';
+    document.getElementById('stat-detail').textContent =
+      meta.total_categories + '개 품목 · 전체 ' + meta.total_products.toLocaleString('ko-KR') + '종 중 주요 ' + visible.toLocaleString('ko-KR') + '종';
+    const foot = document.getElementById('foot-count');
+    if (foot) foot.textContent = visible.toLocaleString('ko-KR') + '종';
+  }
+  function refreshAll() {
+    updateCatCounts();
+    updateStats();
+    renderCatChips();
+    renderPurifiers();
+    renderOtherChips();
+    renderOthers();
+    renderList();
+  }
 
   // ── 견적함 (localStorage 'rq:*') ──
   function getSavedKeys() {
@@ -1189,22 +1225,22 @@ section { margin-top: 38px; min-width: 0; }
   function thumbHTML(p, size, attr) {
     const alt = esc(p.n || p.m);
     if (!p.img) return phHTML(p.b, p.m);
-    if (p.ix == null) return '<img src="' + esc(p.img) + '" alt="' + alt + '" loading="lazy" ' + attr + '>';
+    if (p.ix == null) return '<img src="' + esc(imgSrc(p.img)) + '" alt="' + alt + '" loading="lazy" ' + attr + '>';
     const col = p.ix % SPR_COLS, row = Math.floor(p.ix / SPR_COLS);
-    return '<img class="spr" src="' + esc(p.img) + '" alt="' + alt + '" loading="lazy" ' + attr + ' style="width:' + (SPR_COLS * size) + 'px;height:' + (SPR_ROWS * size) + 'px;left:' + (-col * size) + 'px;top:' + (-row * size) + 'px">';
+    return '<img class="spr" src="' + esc(imgSrc(p.img)) + '" alt="' + alt + '" loading="lazy" ' + attr + ' style="width:' + (SPR_COLS * size) + 'px;height:' + (SPR_ROWS * size) + 'px;left:' + (-col * size) + 'px;top:' + (-row * size) + 'px">';
   }
 
   // ── 이달의 인기 BEST 3 (정수기) ──
   let selectedTerm = 'all';
   function renderPurifiers() {
     const box = document.getElementById('best-purifiers');
-    box.innerHTML = DATA.best3_purifiers.map(p => {
+    box.innerHTML = DATA.best3_purifiers.filter(hasPhoto).map(p => {
       const filtered = p.offers.filter(o => selectedTerm === 'all' || String(o.m) === selectedTerm);
       const shown = filtered.slice(0, 6);
       const firstOffer = filtered[0] || p.offers[0];
       const added = !!localStorage.getItem(makeKey(p.brand, p.model, firstOffer ? firstOffer.f : 0));
       const thumb = p.img
-        ? '<img src="' + esc(p.img) + '" alt="' + esc(p.title) + '" data-pthumb="' + p.rank + '" loading="lazy">'
+        ? '<img src="' + esc(imgSrc(p.img)) + '" alt="' + esc(p.title) + '" data-pthumb="' + p.rank + '" loading="lazy">'
         : phHTML(p.brand, p.model);
       // 36 · 60개월 최저 조건 요약
       const terms = [];
@@ -1254,8 +1290,7 @@ section { margin-top: 38px; min-width: 0; }
     box.querySelectorAll('img[data-pthumb]').forEach(im => {
       im.addEventListener('error', () => {
         const p = DATA.best3_purifiers.find(x => x.rank === Number(im.dataset.pthumb));
-        const wrap = im.closest('.pwell');
-        if (p && wrap) wrap.innerHTML = phHTML(p.brand, p.model);
+        if (p) markBroken(p.img);
       }, { once: true });
     });
     box.querySelectorAll('[data-purifier]').forEach(btn => {
@@ -1279,11 +1314,16 @@ section { margin-top: 38px; min-width: 0; }
 
   // ── 품목별 베스트 3 ──
   let activeOtherCat = DATA.best3_others[0] ? DATA.best3_others[0].category : '';
+  function otherGroups() {
+    return DATA.best3_others.filter(g => g.items.some(hasPhoto));
+  }
   function renderOtherChips() {
+    const groups = otherGroups();
+    if (!groups.some(g => g.category === activeOtherCat)) activeOtherCat = groups[0] ? groups[0].category : '';
     const chips = document.getElementById('other-chips');
-    chips.innerHTML = DATA.best3_others.map(g =>
+    chips.innerHTML = groups.map(g =>
       '<button type="button" class="chip' + (g.category === activeOtherCat ? ' active' : '') + '" data-oc="' + esc(g.category) + '">' +
-        esc(g.category) + '<small>' + (catCount[g.category] || g.items.length) + '</small>' +
+        esc(g.category) + '<small>' + (catCount[g.category] || g.items.filter(hasPhoto).length) + '</small>' +
       '</button>'
     ).join('');
     chips.querySelectorAll('[data-oc]').forEach(b => {
@@ -1298,10 +1338,11 @@ section { margin-top: 38px; min-width: 0; }
     const group = DATA.best3_others.find(g => g.category === activeOtherCat);
     const grid = document.getElementById('other-grid');
     if (!group) { grid.innerHTML = ''; return; }
-    grid.innerHTML = group.items.map((it, idx) => {
+    const items = group.items.filter(hasPhoto);
+    grid.innerHTML = items.map((it, idx) => {
       const added = !!localStorage.getItem(makeKey(it.brand, it.model, it.f));
       const thumb = it.img
-        ? '<img src="' + esc(it.img) + '" alt="' + esc(it.name || it.model) + '" loading="lazy" data-othumb="' + idx + '">'
+        ? '<img src="' + esc(imgSrc(it.img)) + '" alt="' + esc(it.name || it.model) + '" loading="lazy" data-othumb="' + idx + '">'
         : phHTML(it.brand, it.model);
       const metaBits = [esc(it.brand), esc(it.model)];
       if (it.c) metaBits.push(esc(it.c));
@@ -1330,14 +1371,13 @@ section { margin-top: 38px; min-width: 0; }
     }).join('');
     grid.querySelectorAll('img[data-othumb]').forEach(im => {
       im.addEventListener('error', () => {
-        const it = group.items[Number(im.dataset.othumb)];
-        const wrap = im.closest('.owell');
-        if (it && wrap) wrap.innerHTML = phHTML(it.brand, it.model);
+        const it = items[Number(im.dataset.othumb)];
+        if (it) markBroken(it.img);
       }, { once: true });
     });
     grid.querySelectorAll('[data-o-idx]').forEach(b => {
       b.addEventListener('click', () => {
-        const it = group.items[Number(b.dataset.oIdx)];
+        const it = items[Number(b.dataset.oIdx)];
         toggleQuote({
           brand: it.brand, model: it.model, name: it.name || it.model,
           fee: it.f, term: it.m ? it.m + '개월' : it.tl
@@ -1350,27 +1390,30 @@ section { margin-top: 38px; min-width: 0; }
   let activeCat = '';
   function renderCatChips() {
     const box = document.getElementById('cat-chips');
-    const items = [{ id: '', name: '전체', count: DATA.products.length }]
-      .concat(DATA.categories.map(c => ({ id: c.id, name: c.name, count: catCount[c.id] || 0 })));
+    const cats = DATA.categories.filter(c => (catCount[c.id] || 0) > 0);
+    if (activeCat && !cats.some(c => c.id === activeCat)) activeCat = '';
+    const items = [{ id: '', name: '전체', count: visibleProducts().length }]
+      .concat(cats.map(c => ({ id: c.id, name: c.name, count: catCount[c.id] || 0 })));
     box.innerHTML = items.map(c =>
       '<button type="button" class="chip cat-chip' + (c.id === activeCat ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' +
         esc(c.name) + '<small>' + c.count.toLocaleString('ko-KR') + '</small>' +
       '</button>'
     ).join('');
-    box.addEventListener('click', e => {
+    box.onclick = e => {
       const b = e.target.closest('[data-cat]');
       if (!b) return;
       activeCat = b.dataset.cat;
       shownLimit = 18;
       box.querySelectorAll('.cat-chip').forEach(x => x.classList.toggle('active', x === b));
       renderList();
-    });
+    };
   }
 
   let shownLimit = 18;
   function getFiltered() {
     const q = document.getElementById('q').value.trim().toLowerCase();
     return DATA.products.filter(p => {
+      if (!hasPhoto(p)) return false;
       if (activeCat && p.cat !== activeCat) return false;
       if (!q) return true;
       return ((p.n || '') + ' ' + p.m + ' ' + p.b + ' ' + p.cat).toLowerCase().includes(q);
@@ -1405,8 +1448,7 @@ section { margin-top: 38px; min-width: 0; }
     box.querySelectorAll('img[data-ithumb]').forEach(im => {
       im.addEventListener('error', () => {
         const p = slice[Number(im.dataset.ithumb)];
-        const wrap = im.closest('.ithumb');
-        if (p && wrap) wrap.innerHTML = phHTML(p.b, p.m);
+        if (p) markBroken(p.img);
       }, { once: true });
     });
     box.querySelectorAll('[data-i]').forEach(el => {
@@ -1451,8 +1493,8 @@ section { margin-top: 38px; min-width: 0; }
       '</div>';
     const dImg = sheetBody.querySelector('img[data-dthumb]');
     if (dImg) dImg.addEventListener('error', () => {
-      const wrap = dImg.closest('.dthumb');
-      if (wrap) wrap.innerHTML = phHTML(p.b, p.m);
+      markBroken(p.img);
+      closeSheet();
     }, { once: true });
     document.getElementById('sh-close').onclick = closeSheet;
     document.getElementById('sh-add').onclick = () => {
@@ -1505,6 +1547,8 @@ section { margin-top: 38px; min-width: 0; }
   }
 
   // ── Init ──
+  updateCatCounts();
+  updateStats();
   renderCatChips();
   updateQuoteBadge();
   renderPurifiers();
